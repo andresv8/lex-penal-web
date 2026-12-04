@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: lex-penal-andresv8
+    runtime: docker
+    plan: free
+    region: oregon
+    repo: https://github.com/andresv8/lex-penal-web
+    branch: main
+    healthCheckPath: /healthz
+    envVars:
+      - key: LEX_LOW_RAM
+        value: "1"
+      - key: HF_DATA_REPO
+        value: andresv8/lex-penal-data
+      - key: LEX_AUTH_USER
+        value: abogado
+      - key: LEX_AUTH_PASS
+        sync: false
+      - key: LEX_AUTH_SECRET
+        generateValue: true
+      - key: HF_TOKEN
+        sync: false
+
+  - type: web
+    name: lex-civil-andresv8
+    runtime: docker
+    plan: free
+    region: oregon
+    repo: https://github.com/andresv8/lex-civil-web
+    branch: main
+    healthCheckPath: /healthz
+    envVars:
+      - key: LEX_LOW_RAM
+        value: "1"
+      - key: HF_DATA_REPO
+        value: andresv8/lex-civil-data
+      - key: LEX_AUTH_USER
+        value: abogado
+      - key: LEX_AUTH_PASS
+        sync: false
+      - key: LEX_AUTH_SECRET
+        generateValue: true
+      - key: HF_TOKEN
+        sync: false
