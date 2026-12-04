@@ -1,0 +1,162 @@
+{
+  "app_name": "LEX PENAL AR",
+  "version": "1.0.0-portable",
+  "host": "127.0.0.1",
+  "port": 8765,
+  "strict_read_only_sources": true,
+  "source_folders": [
+    {
+      "path": "biblioteca/00_Revisar (Clasificación Automática Exhaustiva)",
+      "label": "00_Revisar (Clasificación Automática Exhaustiva)",
+      "default_category": "doctrina",
+      "priority": 1,
+      "enabled": true
+    },
+    {
+      "path": "biblioteca/Delitos Informáticos",
+      "label": "Delitos Informáticos",
+      "default_category": "doctrina",
+      "priority": 1,
+      "enabled": true
+    },
+    {
+      "path": "biblioteca/Derecho Constitucional y Garantías",
+      "label": "Derecho Constitucional y Garantías",
+      "default_category": "doctrina",
+      "priority": 1,
+      "enabled": true
+    },
+    {
+      "path": "biblioteca/Derecho Internacional y DDHH",
+      "label": "Derecho Internacional y DDHH",
+      "default_category": "doctrina",
+      "priority": 1,
+      "enabled": true
+    },
+    {
+      "path": "biblioteca/Derecho Procesal Penal",
+      "label": "Derecho Procesal Penal",
+      "default_category": "doctrina",
+      "priority": 1,
+      "enabled": true
+    },
+    {
+      "path": "biblioteca/Derecho — Varios",
+      "label": "Derecho — Varios",
+      "default_category": "doctrina",
+      "priority": 1,
+      "enabled": true
+    },
+    {
+      "path": "biblioteca/Estudio — Jurisprudencia",
+      "label": "Estudio — Jurisprudencia",
+      "default_category": "jurisprudencia",
+      "priority": 1,
+      "enabled": true
+    },
+    {
+      "path": "biblioteca/Estudio — Legislación",
+      "label": "Estudio — Legislación",
+      "default_category": "legislacion",
+      "priority": 1,
+      "enabled": true
+    },
+    {
+      "path": "biblioteca/Litigación y Técnica de Juicio",
+      "label": "Litigación y Técnica de Juicio",
+      "default_category": "doctrina",
+      "priority": 1,
+      "enabled": true
+    },
+    {
+      "path": "biblioteca/Medicina Legal y Pericias",
+      "label": "Medicina Legal y Pericias",
+      "default_category": "doctrina",
+      "priority": 1,
+      "enabled": true
+    },
+    {
+      "path": "biblioteca/Modelos de Escritos Penales",
+      "label": "Modelos de Escritos Penales",
+      "default_category": "modelo_escrito",
+      "priority": 1,
+      "enabled": true
+    },
+    {
+      "path": "biblioteca/Penal Parte Especial",
+      "label": "Penal Parte Especial",
+      "default_category": "doctrina",
+      "priority": 1,
+      "enabled": true
+    },
+    {
+      "path": "biblioteca/Penal Parte General",
+      "label": "Penal Parte General",
+      "default_category": "doctrina",
+      "priority": 1,
+      "enabled": true
+    },
+    {
+      "path": "biblioteca/Práctica y Metodología Jurídica",
+      "label": "Práctica y Metodología Jurídica",
+      "default_category": "doctrina",
+      "priority": 1,
+      "enabled": true
+    },
+    {
+      "path": "biblioteca/Tecnología y Prueba Electrónica",
+      "label": "Tecnología y Prueba Electrónica",
+      "default_category": "doctrina",
+      "priority": 1,
+      "enabled": true
+    },
+    {
+      "path": "biblioteca/Teoría y Filosofía del Derecho",
+      "label": "Teoría y Filosofía del Derecho",
+      "default_category": "doctrina",
+      "priority": 1,
+      "enabled": true
+    },
+    {
+      "path": "biblioteca/90_Jurisprudencia_y_Fuentes_Oficiales",
+      "label": "Jurisprudencia y Fuentes Oficiales (Cosecha v2)",
+      "default_category": "jurisprudencia",
+      "priority": 1,
+      "enabled": true
+    }
+  ],
+  "ingestion": {
+    "text_workers": 4,
+    "ocr_workers": 2,
+    "ocr_enabled": true,
+    "ocr_dpi": 140,
+    "ocr_min_chars_per_page": 45,
+    "extract_archives": true,
+    "supported_extensions": [
+      ".pdf",
+      ".docx",
+      ".doc",
+      ".rtf",
+      ".txt",
+      ".md",
+      ".html",
+      ".htm",
+      ".pptx",
+      ".epub",
+      ".odt"
+    ],
+    "archive_extensions": [
+      ".zip",
+      ".rar",
+      ".7z"
+    ],
+    "max_pdf_pages_per_batch_commit": 25
+  },
+  "semantic": {
+    "enabled": true,
+    "model_name": "minishlab/potion-multilingual-128M",
+    "chunk_chars": 1400,
+    "chunk_overlap": 220,
+    "batch_size": 128
+  }
+}

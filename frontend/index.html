@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lex Penal</title>
+  <link rel="stylesheet" href="/static/styles.css?v=3" />
+  <script src="/static/vendor/pdfjs/pdf.min.js?v=3" defer></script>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- ==================== SIDEBAR ESTILO CLAUDE DESKTOP (COLAPSABLE, CERO EMOJIS) ==================== -->
+    <aside class="sidebar" id="app-sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2.5 6a3 3 0 0 0 5 0L5 7Z"/><path d="M19 7l-2.5 6a3 3 0 0 0 5 0L19 7Z"/><path d="M8 21h8"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Lex Penal</div>
+            <div class="brand-sub">Derecho Penal Argentino</div>
+          </div>
+        </div>
+        <button class="icon-btn" id="btn-toggle-sidebar" title="Ocultar barra lateral">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+        </button>
+      </div>
+
+      <button class="quick-jump-trigger" id="btn-open-quick-jump" title="Ir a un artículo, causa o libro (Ctrl+K)">
+        <span style="display:inline-flex;align-items:center;gap:7px;">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          Buscar o ir a…
+        </span>
+        <kbd>Ctrl K</kbd>
+      </button>
+
+      <nav class="nav-menu" aria-label="Navegación principal">
+        <button class="nav-item active" data-view="chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Consulta</span>
+        </button>
+        <button class="nav-item" data-view="cases">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span>Causas</span>
+          <span class="nav-badge" id="badge-cases">0</span>
+        </button>
+        <button class="nav-item" data-view="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Biblioteca y Códigos</span>
+        </button>
+        <button class="nav-item" data-view="drafter">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>Escritos</span>
+        </button>
+        <button class="nav-item" data-view="map">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>Proceso y Plazos</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+
+      <button class="nav-item nav-secondary" id="btn-open-tray">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        <span>Citas guardadas</span>
+        <span class="nav-badge" id="tray-count">0</span>
+      </button>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="sidebar-compact-pill" id="sidebar-compact-status">Base local lista</div>
+
+      <div class="sidebar-footer-row">
+        <button class="nav-item nav-secondary" data-view="system" style="flex:1;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Estudio y Ajustes</span>
+        </button>
+        <button class="icon-btn" id="btn-toggle-theme" title="Cambiar entre modo claro y oscuro">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button class="icon-btn hidden" id="btn-logout" title="Cerrar sesión">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Botón flotante para reabrir sidebar cuando está colapsada -->
+    <button class="sidebar-reopen-btn hidden" id="btn-reopen-sidebar" title="Mostrar barra lateral">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+    </button>
+
+    <!-- ==================== ESPACIO DE TRABAJO ==================== -->
+    <main class="main-content">
+
+      <!-- ==================== VISTA 1: CONSULTA (ESTILO CLAUDE + ARTIFACT PDF SPLIT) ==================== -->
+      <section class="view active" id="view-chat">
+        <div class="chat-topbar">
+          <div class="chat-topbar-left">
+            <select id="chat-case-select" title="Vincular a una causa">
+              <option value="">Sin causa vinculada</option>
+            </select>
+            <button class="btn btn-sm btn-ghost" id="btn-chat-settings" title="Motor de análisis">
+              Motor: <strong id="chat-provider-badge" style="font-weight:600;">Local</strong>
+            </button>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-sm btn-ghost" id="btn-chat-clear">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              Nueva consulta
+            </button>
+          </div>
+        </div>
+
+        <div class="chat-split-workspace" id="chat-split-workspace">
+          <div class="chat-column">
+            <div class="chat-messages" id="chat-messages">
+              <!-- Estado inicial sereno estilo Claude -->
+              <div class="chat-hero" id="chat-hero-welcome">
+                <h1 class="chat-hero-greeting" id="chat-greeting-title">¿En qué trabajamos hoy?</h1>
+                <p class="chat-hero-sub">Consultá tu biblioteca penal, analizá un PDF del expediente o prepará una audiencia.</p>
+
+                <div class="playbooks-grid" id="chat-quick-chips">
+                  <button type="button" class="playbook-card" data-prompt="URGENCIA DETENIDO: Acaban de detener a un cliente en PBA (Lomas de Zamora) por presunto robo. Dame checklist inmediata de las primeras 24/48 hs, plazos fatales de arts. 158 y 308 CPPBA, qué controlar en el acta de requisa y estrategia de libertad con citas de mi biblioteca.">
+                    <span class="playbook-ico">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
+                    </span>
+                    <div>
+                      <strong>Urgencia por detención</strong>
+                      <small>Plazos 24/48 hs, control de acta y pedido de libertad</small>
+                    </div>
+                  </button>
+
+                  <button type="button" class="playbook-card" id="playbook-attach-pdf">
+                    <span class="playbook-ico">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    </span>
+                    <div>
+                      <strong>Analizar un PDF del expediente</strong>
+                      <small>Subí un acta o resolución para detectar nulidades y fechas</small>
+                    </div>
+                  </button>
+
+                  <button type="button" class="playbook-card" data-prompt="Tengo audiencia de prisión preventiva. Armame un guion oral claro en 3 ejes con arts. 210, 221 y 222 CPPF, CSJN Loyo Fraire y Díaz Bessone, más 3 objeciones probables de la Fiscalía y cómo refutarlas.">
+                    <span class="playbook-ico">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 5h4l-2-5Z"/><path d="M19 7l-2 5h4l-2-5Z"/></svg>
+                    </span>
+                    <div>
+                      <strong>Preparar audiencia oral</strong>
+                      <small>Guion de alegato, fallos clave y réplica a la Fiscalía</small>
+                    </div>
+                  </button>
+
+                  <button type="button" class="playbook-card" data-action-view="search" data-subtab="codes-explorer">
+                    <span class="playbook-ico">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    </span>
+                    <div>
+                      <strong>Consultar código o plazos</strong>
+                      <small>Artículos vigentes cruzados con tu biblioteca y calculadoras</small>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Composer protagonista estilo Claude -->
+            <form class="chat-composer-shell" id="chat-form">
+              <div id="chat-attached-file-pill" class="attached-pill hidden">
+                <span id="chat-attached-file-name"></span>
+                <button type="button" id="chat-attached-file-clear" class="icon-btn" title="Quitar archivo">✕</button>
+              </div>
+              <textarea id="chat-input" rows="2" placeholder="Escribí una consulta, relatá los hechos de una causa o pedí un escrito…"></textarea>
+              <div class="chat-composer-footer">
+                <div class="chat-composer-tools">
+                  <label class="btn btn-sm btn-ghost" style="cursor:pointer;margin:0;" title="Adjuntar PDF, DOCX o TXT del expediente para analizar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                    Adjuntar PDF
+                    <input type="file" id="chat-file-input" accept=".pdf,.docx,.txt,.doc,.rtf" style="display:none;" />
+                  </label>
+                  <button type="button" class="btn btn-sm btn-ghost" id="btn-chat-voice" title="Dictar por voz">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                    Dictar
+                  </button>
+                </div>
+                <button type="submit" class="btn btn-primary chat-send-btn" id="btn-chat-send">
+                  Enviar
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Panel Lateral de Lectura (estilo Claude Artifacts / NotebookLM) -->
+          <aside class="chat-side-reader card hidden" id="chat-side-reader">
+            <div class="side-reader-head">
+              <div style="min-width:0;">
+                <strong id="side-reader-title" style="display:block;font-family:var(--font-serif);font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Documento</strong>
+                <div class="muted" id="side-reader-meta" style="font-size:0.74rem;"></div>
+              </div>
+              <div style="display:flex;gap:4px;flex-shrink:0;">
+                <button class="btn btn-sm" id="side-reader-prev" title="Página anterior">‹</button>
+                <button class="btn btn-sm" id="side-reader-next" title="Página siguiente">›</button>
+                <button class="btn btn-sm btn-primary" id="side-reader-expand" title="Abrir a pantalla completa">Ampliar</button>
+                <button class="btn btn-sm btn-gold" id="side-reader-cite" title="Guardar cita">Citar</button>
+                <button class="btn btn-sm btn-ghost" id="side-reader-close" title="Cerrar panel">✕</button>
+              </div>
+            </div>
+            <div class="side-reader-scroll">
+              <canvas id="side-reader-canvas" class="side-reader-canvas hidden"></canvas>
+              <div id="side-reader-body"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== VISTA 2: CAUSAS ==================== -->
+      <section class="view" id="view-cases">
+        <header class="view-header">
+          <div>
+            <h1>Causas</h1>
+            <p class="subtitle">Expedientes activos, bóveda privada de PDFs, plazos fatales y cuaderno de audiencia.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" id="btn-new-case">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Nueva causa
+            </button>
+          </div>
+        </header>
+
+        <div class="cases-layout">
+          <div class="cases-list-col">
+            <div class="card">
+              <div class="card-title">Expedientes</div>
+              <div id="cases-list" class="cases-list"></div>
+            </div>
+
+            <div class="card" style="margin-top:14px;">
+              <div class="card-title">Cálculo rápido de plazo</div>
+              <div class="form-grid-2">
+                <label>Notificación <input type="date" id="calc-dl-date" /></label>
+                <label>Días <input type="number" id="calc-dl-days" value="5" min="1" max="365" /></label>
+                <label>Cómputo
+                  <select id="calc-dl-mode">
+                    <option value="habiles">Hábiles</option>
+                    <option value="corridos">Corridos</option>
+                  </select>
+                </label>
+                <label>Jurisdicción
+                  <select id="calc-dl-jur">
+                    <option value="PBA">PBA (4 hs)</option>
+                    <option value="NACIONAL_CPPN">Nacional CPPN (2 hs)</option>
+                    <option value="CABA">CABA (2 hs)</option>
+                    <option value="FEDERAL_CPPF">Federal CPPF</option>
+                  </select>
+                </label>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-calc-deadline" style="margin-top:10px;width:100%;">Calcular</button>
+              <div id="calc-dl-result" class="calc-result"></div>
+            </div>
+          </div>
+
+          <div class="case-roadmap-col" id="case-roadmap-panel">
+            <div class="empty-state card">
+              <h3>Seleccioná o creá una causa</h3>
+              <p>Al abrir un expediente podés adjuntar los PDFs de la IPP, controlar prescripción y prisión preventiva, y preparar tu audiencia oral.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VISTA 3: BIBLIOTECA Y CÓDIGOS ==================== -->
+      <section class="view" id="view-search">
+        <header class="view-header">
+          <div>
+            <h1>Biblioteca y Códigos</h1>
+            <p class="subtitle">Doctrina, jurisprudencia en PDF, textos legales artículo por artículo y fallos señeros.</p>
+          </div>
+          <div class="subtab-bar">
+            <button class="subtab-btn active" data-area="search" data-subtab="lib-search">Biblioteca</button>
+            <button class="subtab-btn" data-area="search" data-subtab="codes-explorer">Códigos</button>
+            <button class="subtab-btn" data-area="search" data-subtab="precedents-pane">Fallos señeros</button>
+          </div>
+        </header>
+
+        <!-- Sub-tab 3A: Buscador limpio con filtros colapsables -->
+        <div class="subtab-pane active" id="subpane-lib-search">
+          <div class="search-bar-box card">
+            <div class="search-input-row">
+              <input type="text" id="search-input" placeholder='Buscar en tu biblioteca: "exclusión probatoria", art. 210 CPPF, Zaffaroni dolo eventual…' />
+              <select id="search-mode">
+                <option value="hybrid">Inteligente</option>
+                <option value="lexical">Frase exacta</option>
+                <option value="semantic">Por concepto</option>
+              </select>
+              <button class="btn btn-primary" id="btn-run-search">Buscar</button>
+              <button type="button" class="btn btn-ghost" id="btn-toggle-adv-filters">Filtros ▾</button>
+            </div>
+
+            <div class="search-filters-row hidden" id="search-adv-filters">
+              <select id="filter-jur"><option value="ALL">Jurisdicción: Todas</option></select>
+              <select id="filter-cat"><option value="ALL">Tipo: Todos</option></select>
+              <select id="filter-inst"><option value="ALL">Instituto: Todos</option></select>
+              <select id="filter-author"><option value="ALL">Autor: Todos</option></select>
+              <select id="filter-folder"><option value="ALL">Carpeta: Todas</option></select>
+              <select id="filter-origin">
+                <option value="ALL">Origen: Todos</option>
+                <option value="local">Local</option>
+                <option value="online">Fuentes oficiales</option>
+              </select>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;">
+              <div class="search-meta-line" id="search-meta-line">Escribí un tema, fallo o autor para consultar tus fuentes.</div>
+              <label style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-size:0.77rem;font-weight:500;color:var(--text-muted);cursor:pointer;">
+                <input type="checkbox" id="filter-include-general" />
+                Incluir libros generales no jurídicos
+              </label>
+            </div>
+          </div>
+          <div id="search-results" class="search-results-grid"></div>
+        </div>
+
+        <!-- Sub-tab 3B: Códigos Artículo por Artículo -->
+        <div class="subtab-pane" id="subpane-codes-explorer">
+          <div class="card" style="margin-bottom:14px;">
+            <div class="search-input-row">
+              <input type="text" id="codes-search-input" placeholder='Ej: "art 210 cppf", "art 67 cp", "art 166 cp", "prisión preventiva"…' />
+              <select id="codes-select" style="max-width:300px;"><option value="ALL">Todos los códigos</option></select>
+              <button class="btn btn-primary" id="btn-codes-search">Consultar</button>
+            </div>
+            <div id="codes-quick-chips" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;"></div>
+          </div>
+          <div class="codes-split-grid">
+            <div class="card codes-list-col">
+              <div class="card-title">Artículos</div>
+              <div id="codes-results-list" class="codes-results-list"></div>
+            </div>
+            <div class="card codes-detail-col" id="codes-article-detail">
+              <div class="empty-state">
+                <h3>Seleccioná un artículo</h3>
+                <p>Vas a ver el texto legal y la doctrina o jurisprudencia de tu biblioteca que lo cita.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-tab 3C: Fallos Señeros y Matriz -->
+        <div class="subtab-pane" id="subpane-precedents-pane">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <input type="text" id="precedent-filter" style="max-width:340px;" placeholder="Filtrar fallo o tema (Casal, requisa, probation)…" />
+          </div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-title">Matriz procesal comparada (CABA · PBA · Federal · Nacional)</div>
+            <div class="table-wrap">
+              <table class="data-table" id="comparative-table">
+                <thead>
+                  <tr>
+                    <th>Instituto</th>
+                    <th>CABA (Ley 2303)</th>
+                    <th>PBA (Ley 11.922)</th>
+                    <th>Federal (CPPF)</th>
+                    <th>Nacional (CPPN)</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="precedents-grid" class="precedents-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VISTA 4: ESCRITOS (HOJA FORENSE REAL) ==================== -->
+      <section class="view" id="view-drafter">
+        <header class="view-header">
+          <div>
+            <h1>Escritos</h1>
+            <p class="subtitle">Redacción sobre hoja forense con modelos propios, citas verificadas, revisión crítica y exportación a Word.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn" id="btn-audit-brief">Revisar y blindar</button>
+            <button class="btn btn-ghost" id="btn-save-draft">Guardar</button>
+            <button class="btn btn-primary" id="btn-export-docx">Exportar .docx</button>
+          </div>
+        </header>
+
+        <div id="drafter-audit-panel" class="card hidden" style="margin-bottom:14px;border-color:var(--gold);"></div>
+
+        <div class="drafter-layout">
+          <div class="drafter-sidebar card">
+            <div class="card-title">Modelos del estudio</div>
+            <div class="viewer-mode-group" style="width:100%;margin-bottom:8px;">
+              <button class="btn btn-sm active" id="tpl-tab-individual" data-tplkind="individual" style="flex:1;">Sueltos</button>
+              <button class="btn btn-sm" id="tpl-tab-compendios" data-tplkind="compendios" style="flex:1;">Compendios</button>
+            </div>
+            <div class="inline-search">
+              <input type="text" id="template-search-input" placeholder="Buscar modelo…" />
+              <button class="btn btn-sm btn-primary" id="btn-search-templates">Ir</button>
+            </div>
+            <div id="templates-meta" class="muted" style="font-size:0.74rem;margin:6px 0;"></div>
+            <div id="templates-list" class="templates-list"></div>
+
+            <div class="card-title" style="margin-top:16px;">Borradores</div>
+            <div id="drafts-list" class="templates-list" style="max-height:170px;"></div>
+          </div>
+
+          <div class="drafter-editor-col card">
+            <div class="form-grid-3">
+              <label>Sumario / Título <input type="text" id="draft-title" placeholder="SOLICITA EXCARCELACIÓN — PLANTEA NULIDAD" /></label>
+              <label>Causa vinculada <select id="draft-case-select"><option value="">Sin causa vinculada</option></select></label>
+              <label>Jurisdicción
+                <select id="draft-jur">
+                  <option value="PBA">Provincia de Buenos Aires (CPPBA)</option>
+                  <option value="CABA">CABA (CPPCABA)</option>
+                  <option value="NACIONAL_CPPN">Nacional / Federal (CPPN)</option>
+                  <option value="FEDERAL_CPPF">Federal Acusatorio (CPPF)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="drafter-tools-bar">
+              <button class="btn btn-sm" id="btn-insert-header">Insertar encabezado</button>
+              <button class="btn btn-sm" id="btn-insert-citations">Insertar citas</button>
+              <button class="btn btn-sm" id="btn-insert-ref">Caso Federal</button>
+              <button class="btn btn-sm" id="btn-insert-petitorio">Petitorio</button>
+            </div>
+
+            <div class="forensic-paper-wrap">
+              <textarea id="draft-body" class="draft-textarea" placeholder="Seleccioná un modelo a la izquierda o empezá a redactar tu escrito…"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VISTA 5: PROCESO Y PLAZOS ==================== -->
+      <section class="view" id="view-map">
+        <header class="view-header">
+          <div>
+            <h1>Proceso y Plazos</h1>
+            <p class="subtitle">Mapa de etapas procesales y calculadoras de plazos, prescripción, ejecución penal y escalas.</p>
+          </div>
+          <div class="subtab-bar">
+            <button class="subtab-btn active" data-area="map" data-subtab="map-graph">Mapa procesal</button>
+            <button class="subtab-btn" data-area="map" data-subtab="calc-dl-presc">Plazos y prescripción</button>
+            <button class="subtab-btn" data-area="map" data-subtab="calc-exec">Ejecución penal</button>
+            <button class="subtab-btn" data-area="map" data-subtab="calc-scale">Escala penal</button>
+          </div>
+        </header>
+
+        <div class="subtab-pane active" id="subpane-map-graph">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+            <div class="jurisdiction-tabs" id="map-jur-tabs">
+              <button class="jur-tab active" data-jur="CABA">CABA (Ley 2303)</button>
+              <button class="jur-tab" data-jur="PBA">PBA (Ley 11.922)</button>
+              <button class="jur-tab" data-jur="FEDERAL_CPPF">Federal (CPPF)</button>
+              <button class="jur-tab" data-jur="NACIONAL_CPPN">Nacional (CPPN)</button>
+            </div>
+          </div>
+          <div class="map-meta-bar" id="map-meta-bar"></div>
+          <div class="map-workspace">
+            <div class="map-canvas-container" id="map-canvas-container">
+              <div class="map-toolbar">
+                <button class="btn btn-sm" id="map-zoom-in" title="Acercar">+</button>
+                <button class="btn btn-sm" id="map-zoom-out" title="Alejar">−</button>
+                <button class="btn btn-sm" id="map-fit">Ajustar</button>
+                <span class="map-legend">
+                  <span class="dot phase-inicio"></span>Inicio
+                  <span class="dot phase-coercion"></span>Coerción
+                  <span class="dot phase-investigacion"></span>Investigación
+                  <span class="dot phase-salidas"></span>Salidas
+                  <span class="dot phase-juicio"></span>Juicio
+                  <span class="dot phase-recursos"></span>Recursos
+                  <span class="dot phase-ejecucion"></span>Ejecución
+                </span>
+              </div>
+              <div class="map-viewport" id="map-viewport">
+                <div class="map-stage" id="map-stage">
+                  <svg class="map-edges-svg" id="map-edges-svg"></svg>
+                  <div class="map-nodes-layer" id="map-nodes-layer"></div>
+                </div>
+              </div>
+            </div>
+            <aside class="dossier-drawer" id="node-dossier">
+              <div class="empty-state">
+                <h3>Seleccioná una etapa</h3>
+                <p>Hacé clic en cualquier nodo del mapa para ver plazos, estrategia, fallos y doctrina.</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <div class="subtab-pane" id="subpane-calc-dl-presc">
+          <div class="online-grid">
+            <div class="card">
+              <div class="card-title">Plazos procesales (Calendario judicial 2025–2028)</div>
+              <div class="form-grid-2">
+                <label>Notificación <input type="date" id="calc2-dl-date" /></label>
+                <label>Cantidad de días <input type="number" id="calc2-dl-days" value="5" min="1" max="365" /></label>
+                <label>Cómputo
+                  <select id="calc2-dl-mode">
+                    <option value="habiles">Días hábiles</option>
+                    <option value="corridos">Días corridos</option>
+                  </select>
+                </label>
+                <label>Jurisdicción
+                  <select id="calc2-dl-jur">
+                    <option value="PBA">PBA (4 hs gracia)</option>
+                    <option value="CABA">CABA (2 hs gracia)</option>
+                    <option value="NACIONAL_CPPN">Nacional CPPN (2 hs)</option>
+                    <option value="FEDERAL_CPPF">Federal CPPF</option>
+                  </select>
+                </label>
+              </div>
+              <label class="checkbox-label" style="margin-top:10px;font-weight:500;">
+                <input type="checkbox" id="calc2-dl-feria" checked /> Descontar ferias judiciales (enero y julio)
+              </label>
+              <button class="btn btn-primary" id="btn-calc2-dl" style="margin-top:12px;width:100%;">Calcular vencimiento</button>
+              <div id="calc2-dl-out" style="margin-top:12px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Prescripción de la acción penal (Arts. 62, 63 y 67 CP)</div>
+              <div class="form-grid-2">
+                <label>Fecha del hecho <input type="date" id="calc2-presc-hecho" /></label>
+                <label>Pena máxima (meses) <input type="number" id="calc2-presc-max" value="72" min="1" /></label>
+                <label>Suspensión (meses) <input type="number" id="calc2-presc-susp" value="0" min="0" /></label>
+                <div style="display:flex;flex-direction:column;gap:6px;justify-content:center;">
+                  <label class="checkbox-label" style="font-weight:500;"><input type="checkbox" id="calc2-presc-perp" /> Perpetua (15 años)</label>
+                  <label class="checkbox-label" style="font-weight:500;"><input type="checkbox" id="calc2-presc-tent" /> Tentativa (art. 44)</label>
+                  <label class="checkbox-label" style="font-weight:500;"><input type="checkbox" id="calc2-presc-menor" /> Víctima menor (Ley 27.206)</label>
+                </div>
+              </div>
+              <label style="margin-top:10px;">Actos interruptivos art. 67 CP (uno por línea: <code>YYYY-MM-DD Descripción</code>)
+                <textarea id="calc2-presc-acts" rows="3" placeholder="2023-04-12 Primer llamado a indagatoria&#10;2024-09-01 Requerimiento de elevación"></textarea>
+              </label>
+              <button class="btn btn-primary" id="btn-calc2-presc" style="margin-top:10px;width:100%;">Analizar prescripción</button>
+              <div id="calc2-presc-out" style="margin-top:12px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="subtab-pane" id="subpane-calc-exec">
+          <div class="card" style="max-width:900px;">
+            <div class="card-title">Cómputo de pena y ejecución penal (Leyes 24.660 y 12.256)</div>
+            <div class="form-grid-3">
+              <label>Fecha de detención <input type="date" id="calc2-exec-det" /></label>
+              <label>Pena (años) <input type="number" id="calc2-exec-anios" value="4" min="0" max="50" /></label>
+              <label>Pena (meses) <input type="number" id="calc2-exec-meses" value="0" min="0" max="11" /></label>
+              <label>Días previos PP (art. 24 CP) <input type="number" id="calc2-exec-pp" value="0" min="0" /></label>
+              <label>Estímulo educativo (meses, máx. 20) <input type="number" id="calc2-exec-est" value="0" min="0" max="20" /></label>
+              <label>Régimen
+                <select id="calc2-exec-jur">
+                  <option value="NACIONAL">Nacional / Federal (Ley 24.660)</option>
+                  <option value="PBA">Provincia de Buenos Aires (Ley 12.256)</option>
+                </select>
+              </label>
+            </div>
+            <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;">
+              <label class="checkbox-label" style="font-weight:500;"><input type="checkbox" id="calc2-exec-excl" /> Delito excluido (art. 14 / 56 bis / art. 100)</label>
+              <label class="checkbox-label" style="font-weight:500;"><input type="checkbox" id="calc2-exec-reinc" /> Reincidente</label>
+            </div>
+            <button class="btn btn-primary" id="btn-calc2-exec" style="margin-top:12px;">Calcular egresos y vencimiento</button>
+            <div id="calc2-exec-out" style="margin-top:12px;"></div>
+          </div>
+        </div>
+
+        <div class="subtab-pane" id="subpane-calc-scale">
+          <div class="card" style="max-width:900px;">
+            <div class="card-title">Escala penal y viabilidad de institutos (Arts. 44, 46, 55, 26 y 76 bis CP)</div>
+            <div class="form-grid-3">
+              <label>Mínimo base (meses) <input type="number" id="calc2-sc-min" value="36" min="1" /></label>
+              <label>Máximo base (meses) <input type="number" id="calc2-sc-max" value="120" min="1" /></label>
+              <label>Jurisdicción
+                <select id="calc2-sc-jur">
+                  <option value="PBA">Provincia de Buenos Aires</option>
+                  <option value="CABA">CABA</option>
+                  <option value="NACIONAL_CPPN">Nacional / Federal</option>
+                  <option value="FEDERAL_CPPF">Federal Acusatorio</option>
+                </select>
+              </label>
+            </div>
+            <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;">
+              <label class="checkbox-label" style="font-weight:500;"><input type="checkbox" id="calc2-sc-tent" /> Tentativa (art. 44 CP)</label>
+              <label class="checkbox-label" style="font-weight:500;"><input type="checkbox" id="calc2-sc-part" /> Participación secundaria (art. 46)</label>
+              <label class="checkbox-label" style="font-weight:500;"><input type="checkbox" id="calc2-sc-ant" /> Antecedente condenatorio</label>
+            </div>
+            <button class="btn btn-primary" id="btn-calc2-scale" style="margin-top:12px;">Calcular escala y viabilidad</button>
+            <div id="calc2-scale-out" style="margin-top:12px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VISTA 6: ESTUDIO Y AJUSTES ==================== -->
+      <section class="view" id="view-system">
+        <header class="view-header">
+          <div>
+            <h1>Estudio y Ajustes</h1>
+            <p class="subtitle">Datos profesionales para escritos, copias de seguridad, fuentes externas y mantenimiento de la biblioteca.</p>
+          </div>
+          <div class="subtab-bar">
+            <button class="subtab-btn active" data-area="system" data-subtab="sys-profile">Perfil y respaldo</button>
+            <button class="subtab-btn" data-area="system" data-subtab="sys-online">Fuentes externas</button>
+            <button class="subtab-btn" data-area="system" data-subtab="sys-audit">Estado del índice</button>
+          </div>
+        </header>
+
+        <div class="subtab-pane active" id="subpane-sys-profile">
+          <div class="online-grid">
+            <div class="card">
+              <div class="card-title">Perfil profesional</div>
+              <form id="profile-form">
+                <div class="form-grid-2">
+                  <label>Nombre y apellido <input type="text" id="prof-name" placeholder="Dr./Dra. …" /></label>
+                  <label>Matrícula <input type="text" id="prof-mat" placeholder="T° … F° …" /></label>
+                  <label>CUIT <input type="text" id="prof-cuit" placeholder="20-XXXXXXXX-X" /></label>
+                  <label>Jurisdicción principal
+                    <select id="prof-jur">
+                      <option value="PBA">PBA</option>
+                      <option value="CABA">CABA</option>
+                      <option value="NACIONAL_CPPN">Nacional CPPN</option>
+                      <option value="FEDERAL_CPPF">Federal CPPF</option>
+                    </select>
+                  </label>
+                  <label>Domicilio constituido <input type="text" id="prof-dom-const" /></label>
+                  <label>Domicilio electrónico <input type="text" id="prof-dom-elec" /></label>
+                  <label>Estudio <input type="text" id="prof-estudio" /></label>
+                  <label>Contacto <input type="text" id="prof-phone" /></label>
+                  <input type="hidden" id="prof-email" />
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top:14px;">Guardar perfil</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Respaldo y calendario</div>
+              <p class="muted" style="font-size:0.84rem;margin-bottom:10px;">
+                Exportá tus causas, borradores, citas y perfil en un archivo <code>.zip</code> liviano.
+              </p>
+              <button class="btn btn-primary" id="btn-export-backup" style="width:100%;margin-bottom:18px;">Descargar respaldo (.zip)</button>
+
+              <div class="card-title">Asuetos departamentales adicionales</div>
+              <label>Fechas (una por línea, <code>YYYY-MM-DD</code>)
+                <textarea id="custom-holidays-input" rows="3" placeholder="2026-09-14&#10;2026-11-19"></textarea>
+              </label>
+              <button class="btn btn-sm" id="btn-save-holidays" style="margin-top:8px;">Guardar asuetos</button>
+
+              <div class="card-title" style="margin-top:18px;">Jerarquía de biblioteca</div>
+              <button class="btn btn-sm" id="btn-run-hygiene">Reclasificar niveles de autoridad</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="subtab-pane" id="subpane-sys-online">
+          <div class="online-grid">
+            <div class="card">
+              <div class="card-title">Consulta en vivo (SAIJ y portales)</div>
+              <div class="search-input-row">
+                <input type="text" id="online-query" placeholder="Buscar fallo o ley en portales oficiales…" />
+                <select id="online-type">
+                  <option value="jurisprudencia">Jurisprudencia</option>
+                  <option value="legislacion">Legislación</option>
+                  <option value="doctrina">Doctrina</option>
+                  <option value="todos">Todos</option>
+                </select>
+                <button class="btn btn-primary" id="btn-online-search">Consultar</button>
+              </div>
+              <div id="online-results" style="margin-top:16px;"></div>
+            </div>
+            <div class="card">
+              <div class="card-title">Importar enlace oficial</div>
+              <label>URL (http/https) <input type="url" id="import-url" placeholder="https://..." /></label>
+              <label style="margin-top:10px;">Título <input type="text" id="import-title" /></label>
+              <label style="margin-top:10px;">Categoría
+                <select id="import-cat">
+                  <option value="jurisprudencia">Jurisprudencia</option>
+                  <option value="legislacion">Legislación</option>
+                  <option value="doctrina">Doctrina</option>
+                </select>
+              </label>
+              <button class="btn btn-primary" id="btn-import-url" style="margin-top:14px;width:100%;">Importar a mi biblioteca</button>
+              <div id="import-status" class="calc-result"></div>
+              <div class="card-title" style="margin-top:20px;">Portales oficiales</div>
+              <div id="official-portals-list" class="portals-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="subtab-pane" id="subpane-sys-audit">
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+            <button class="btn btn-sm" id="btn-refresh-audit">Actualizar</button>
+            <button class="btn btn-primary btn-sm" id="btn-launch-ingest">Escanear nuevos archivos</button>
+            <button class="btn btn-sm" id="btn-launch-vectors">Actualizar índice conceptual</button>
+          </div>
+          <div class="kpi-grid" id="audit-kpis"></div>
+          <div class="audit-two-col">
+            <div class="card">
+              <div class="card-title">Cobertura por carpeta</div>
+              <div class="table-wrap">
+                <table class="data-table" id="audit-folders-table">
+                  <thead><tr><th>Carpeta</th><th>Archivos</th><th>Leídos</th><th>Páginas</th><th>OCR</th><th>Dupl.</th><th>Err.</th><th>GB</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">Actividad del motor</div>
+              <div id="audit-hw-box" class="hw-box"></div>
+              <pre id="audit-log-box" class="log-box">Sin tareas en curso.</pre>
+            </div>
+          </div>
+          <div class="card" style="margin-top:14px;">
+            <div class="card-title">Archivos con error</div>
+            <div class="table-wrap">
+              <table class="data-table" id="audit-errors-table">
+                <thead><tr><th>Archivo</th><th>Carpeta</th><th>Detalle</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <span class="hidden" id="stat-docs"></span><span class="hidden" id="stat-pages"></span><span class="hidden" id="stat-words"></span><span class="hidden" id="stat-sem"></span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL VISOR PDF GRANDE (PREVIEW NATIVO) ==================== -->
+  <div class="modal-backdrop hidden" id="viewer-modal">
+    <div class="modal-panel modal-xl viewer-v2-panel" id="viewer-modal-panel">
+      <div class="modal-header viewer-header-slim">
+        <div class="viewer-title-block" style="min-width:0;">
+          <h2 id="viewer-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Documento</h2>
+          <div class="viewer-meta" id="viewer-meta"></div>
+        </div>
+        <div class="viewer-controls-slim">
+          <div class="viewer-mode-group">
+            <button class="btn btn-sm active" id="viewer-mode-pdf" data-vmode="pdf">PDF</button>
+            <button class="btn btn-sm" id="viewer-mode-split" data-vmode="split">Dividido</button>
+            <button class="btn btn-sm" id="viewer-mode-text" data-vmode="text">Texto</button>
+          </div>
+          <div class="viewer-pager">
+            <button class="btn btn-sm" id="viewer-prev-page" title="Página anterior">‹</button>
+            <span class="page-indicator"><input type="number" id="viewer-page-input" min="1" value="1" /> / <span id="viewer-total-pages">1</span></span>
+            <button class="btn btn-sm" id="viewer-next-page" title="Página siguiente">›</button>
+          </div>
+          <div class="viewer-zoomer">
+            <button class="btn btn-sm" id="viewer-zoom-out" title="Alejar">−</button>
+            <button class="btn btn-sm btn-ghost" id="viewer-zoom-fit" title="Ajustar al ancho"><span id="viewer-zoom-label">Ancho</span></button>
+            <button class="btn btn-sm" id="viewer-zoom-in" title="Acercar">+</button>
+          </div>
+          <button class="btn btn-sm btn-gold" id="viewer-add-citation">Citar</button>
+          <button class="btn btn-sm btn-primary" id="viewer-fullscreen">Pantalla completa</button>
+          <div style="position:relative;">
+            <button class="btn btn-sm btn-ghost" id="viewer-more-btn" title="Más opciones">⋯</button>
+            <div class="viewer-more-menu hidden" id="viewer-more-menu">
+              <button class="btn btn-sm btn-ghost" id="viewer-copy-citation">Copiar cita de esta página</button>
+              <button class="btn btn-sm btn-ghost" id="viewer-ask-chat">Consultar este pasaje</button>
+              <button class="btn btn-sm btn-ghost" id="viewer-open-tab">Abrir en pestaña nueva</button>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-ghost" id="viewer-close" title="Cerrar (Esc)">✕</button>
+        </div>
+      </div>
+
+      <div class="viewer-search-bar">
+        <div class="viewer-search-input-wrap">
+          <input type="text" id="viewer-in-doc-search" placeholder="Buscar dentro de este documento (Ctrl+F)…" />
+          <button class="btn btn-sm btn-primary" id="viewer-in-doc-btn">Buscar</button>
+          <button class="btn btn-sm btn-ghost hidden" id="viewer-in-doc-clear">✕</button>
+        </div>
+        <div class="viewer-search-nav hidden" id="viewer-search-nav">
+          <span class="pill pill-gold" id="viewer-search-count">0</span>
+          <button class="btn btn-sm" id="viewer-match-prev">‹</button>
+          <button class="btn btn-sm" id="viewer-match-next">›</button>
+          <button class="btn btn-sm btn-ghost" id="viewer-toggle-matches">Lista</button>
+        </div>
+      </div>
+
+      <div class="viewer-selection-bar hidden" id="viewer-selection-bar">
+        <span>Pasaje seleccionado</span>
+        <button class="btn btn-sm btn-gold" id="sel-bar-cite">Guardar cita</button>
+        <button class="btn btn-sm btn-primary" id="sel-bar-chat">Consultar pasaje</button>
+      </div>
+
+      <div class="viewer-body-wrap">
+        <aside class="viewer-matches-drawer hidden" id="viewer-matches-drawer">
+          <div class="pane-label">
+            <span>Coincidencias</span>
+            <button class="btn btn-sm btn-ghost" id="viewer-close-matches">✕</button>
+          </div>
+          <div id="viewer-matches-list" class="viewer-matches-list"></div>
+        </aside>
+
+        <div class="viewer-split" id="viewer-split">
+          <div class="viewer-text-pane" id="viewer-text-pane">
+            <div class="pane-label">
+              <span>Texto del documento <span id="viewer-method-badge" class="pill"></span></span>
+              <span style="display:flex;gap:4px;">
+                <button class="btn btn-sm btn-ghost" id="viewer-font-down">A−</button>
+                <button class="btn btn-sm btn-ghost" id="viewer-font-up">A+</button>
+              </span>
+            </div>
+            <div id="viewer-text-content" class="viewer-text-content"></div>
+          </div>
+
+          <div class="viewer-pdf-pane" id="viewer-pdf-pane">
+            <div id="viewer-pdf-loading" class="viewer-pdf-loading hidden">Cargando página…</div>
+            <div class="viewer-pdf-canvas-wrap" id="viewer-pdf-canvas-wrap">
+              <div class="viewer-pdf-page-stage" id="viewer-pdf-page-stage">
+                <canvas id="viewer-pdf-canvas"></canvas>
+                <div class="viewer-pdf-text-layer" id="viewer-pdf-text-layer"></div>
+              </div>
+            </div>
+            <iframe id="viewer-pdf-frame" class="viewer-pdf-frame hidden" allowfullscreen></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PALETA CTRL+K ==================== -->
+  <div class="modal-backdrop hidden" id="quick-jump-modal">
+    <div class="modal-panel modal-md qj-panel">
+      <div class="modal-header" style="padding:10px 14px;">
+        <input type="text" id="quick-jump-input" placeholder='Buscar artículo ("art 210 cppf"), causa, fallo o libro…' style="border:none;background:transparent;font-size:0.96rem;width:100%;outline:none;box-shadow:none;" />
+        <button class="btn btn-sm btn-ghost" id="quick-jump-close">Esc</button>
+      </div>
+      <div id="quick-jump-results" class="qj-results"></div>
+    </div>
+  </div>
+
+  <!-- ==================== CUADERNO DE AUDIENCIA ==================== -->
+  <div class="modal-backdrop hidden" id="hearing-modal">
+    <div class="modal-panel modal-xl" style="max-width:920px;height:90vh;">
+      <div class="modal-header">
+        <h2>Cuaderno de Audiencia Oral</h2>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm btn-primary" id="btn-print-hearing">Imprimir / PDF</button>
+          <button class="btn btn-sm btn-ghost" id="hearing-modal-close">✕</button>
+        </div>
+      </div>
+      <div id="hearing-modal-body" class="modal-body" style="overflow-y:auto;flex:1;"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MOTOR DE ANÁLISIS ==================== -->
+  <div class="modal-backdrop hidden" id="chat-settings-modal">
+    <div class="modal-panel modal-md">
+      <div class="modal-header">
+        <h2>Motor de análisis</h2>
+        <button class="btn btn-sm btn-ghost" id="chat-settings-close">✕</button>
+      </div>
+      <form id="chat-settings-form" class="modal-body">
+        <p class="muted" style="margin-bottom:10px;">
+          El sistema funciona localmente sin conexión. Opcionalmente podés vincular Ollama en tu equipo o una clave de API externa.
+        </p>
+        <div id="cs-ollama-status" class="muted" style="font-size:0.8rem;margin-bottom:10px;"></div>
+        <div class="form-grid-2">
+          <label>Proveedor
+            <select id="cs-provider">
+              <option value="offline">Local sin conexión</option>
+              <option value="ollama">Ollama local</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="openai">OpenAI</option>
+            </select>
+          </label>
+          <label>Modelo <input type="text" id="cs-model" placeholder="gemini-2.5-flash" /></label>
+          <label>Clave API (opcional) <input type="password" id="cs-apikey" placeholder="Se guarda solo en tu PC" /></label>
+          <label>Modelo Ollama <input type="text" id="cs-ollama-model" placeholder="llama3.1:8b" /></label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="chat-settings-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== NUEVA / EDITAR CAUSA ==================== -->
+  <div class="modal-backdrop hidden" id="case-modal">
+    <div class="modal-panel modal-md">
+      <div class="modal-header">
+        <h2 id="case-modal-title">Nueva causa</h2>
+        <button class="btn btn-sm btn-ghost" id="case-modal-close">✕</button>
+      </div>
+      <form id="case-form" class="modal-body">
+        <input type="hidden" id="cf-id" />
+        <div class="form-grid-2">
+          <label>Carátula * <input type="text" id="cf-caratula" required placeholder="Pérez, Juan s/ Robo agravado" /></label>
+          <label>Expediente / IPP <input type="text" id="cf-num" placeholder="IPP 07-00-012345-26" /></label>
+          <label>Jurisdicción *
+            <select id="cf-jur">
+              <option value="PBA">Provincia de Buenos Aires (CPPBA)</option>
+              <option value="CABA">Ciudad de Buenos Aires (CPPCABA)</option>
+              <option value="NACIONAL_CPPN">Nacional / Federal (CPPN)</option>
+              <option value="FEDERAL_CPPF">Federal Acusatorio (CPPF)</option>
+            </select>
+          </label>
+          <label>Rol procesal *
+            <select id="cf-role">
+              <option value="defensa">Defensa técnica</option>
+              <option value="querella">Querella</option>
+              <option value="particular_damnificado">Particular damnificado (PBA)</option>
+            </select>
+          </label>
+          <label>Juzgado / UFI / Tribunal <input type="text" id="cf-court" /></label>
+          <label>Calificación legal <input type="text" id="cf-delito" /></label>
+          <label>Escala mínima (meses) <input type="number" id="cf-min" value="6" min="1" /></label>
+          <label>Escala máxima (meses) <input type="number" id="cf-max" value="72" min="1" /></label>
+          <label>Etapa actual <select id="cf-stage"></select></label>
+          <label>Fecha del hecho <input type="date" id="cf-fecha-hecho" /></label>
+          <label class="checkbox-label"><input type="checkbox" id="cf-detenido" /> Imputado detenido</label>
+          <label>Fecha de detención <input type="date" id="cf-fecha-detencion" /></label>
+        </div>
+        <label style="margin-top:10px;">Hechos y puntos controvertidos
+          <textarea id="cf-hechos" rows="3"></textarea>
+        </label>
+        <label style="margin-top:10px;">Notas estratégicas
+          <textarea id="cf-notas" rows="2"></textarea>
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="case-modal-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== BANCO DE CITAS ==================== -->
+  <div class="modal-backdrop hidden" id="tray-modal">
+    <div class="modal-panel modal-md">
+      <div class="modal-header">
+        <h2>Citas guardadas</h2>
+        <button class="btn btn-sm btn-ghost" id="tray-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="tray-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="tray-clear">Vaciar</button>
+        <button class="btn btn-primary" id="tray-go-drafter">Llevar a Escritos</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="/static/js/main.js?v=3"></script>
+</body>
+</html>
